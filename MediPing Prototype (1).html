@@ -1,0 +1,278 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>MediPing Prototype</title>
+<meta name="claude:search" content="MediPing is a medicine reminder app prototype shown inside a phone frame. People mark daily doses, follow adherence and streaks, book doctor visits and lab tests, log heart rate and blood sugar, and share updates with a family caregiver. Warm maroon look with presenter controls. Similar to Medisafe or MyTherapy.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Raleway:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: phone-sized app, with presenter controls beside it on wide screens */
+:root{--page:#fbf6f1;--screen:#fffdf9;--ink:#2b1517;--mute:#755c5e;--brand:#821c1c;--on:#fffaf5;--blush:#f5e3e0;--rose:#e8b0a4;--title:#821c1c;
+--head:'Anton',Impact,sans-serif;--body:'Raleway',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#150c0d;--screen:#211314;--ink:#f8ebe8;--mute:#c4a7a5;--brand:#a42e2e;--on:#fffaf5;--blush:#351f20;--rose:#8c5750;--title:#f0a89c;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#150c0d;--screen:#211314;--ink:#f8ebe8;--mute:#c4a7a5;--brand:#a42e2e;--on:#fffaf5;--blush:#351f20;--rose:#8c5750;--title:#f0a89c;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--page);color:var(--ink);font-family:var(--body);font-weight:600;font-variant-numeric:lining-nums}
+.wrap{height:100%;display:flex;justify-content:center;align-items:center;gap:48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px}
+aside{width:270px;display:flex;flex-direction:column;gap:12px}
+aside h1{font:400 52px/1 var(--head);color:var(--title);margin:0}
+aside p{margin:0;line-height:1.5}
+.phone{position:relative;width:min(390px,100%);height:min(800px,100%);background:var(--screen);border:10px solid #2b1a1b;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;font-size:15px}
+.phone.big{zoom:1.15;height:min(695px,87%)}
+header{background:var(--brand);color:var(--on);padding:20px 20px 16px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+header h2{margin:0;font-size:1.7em;font-weight:800}
+header small{display:block;opacity:.85}
+main{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+main>*{flex-shrink:0}
+h3{margin:8px 0 0;font-size:1.05em;font-weight:800}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--brand);background:transparent;border-radius:99px;padding:9px 16px;font-weight:700}
+button.fill{background:var(--brand);color:var(--on)}
+button.small{padding:5px 12px;font-size:.85em}
+button:disabled{opacity:.3;cursor:default}
+:focus-visible{outline:3px solid #d99a1e;outline-offset:2px}
+header button{border-color:var(--on);color:var(--on)}
+.card{border:1.5px solid var(--rose);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.card.done{background:var(--blush);border-color:var(--blush)}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.time{color:var(--title);font-weight:800}
+.sub{color:var(--mute);font-size:.88em}
+.tick{width:44px;height:44px;padding:0;flex-shrink:0;font-size:1.3em}
+.bar{height:12px;border-radius:9px;background:var(--blush);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);transition:width .3s}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>button{flex:1}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--blush);padding:6px}
+nav button{border:0;border-radius:12px;padding:8px 2px;color:var(--mute);font-size:.88em}
+nav button[aria-current]{background:var(--blush);color:var(--title)}
+.cal{background:var(--blush);border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal button{border:0;padding:0;height:36px;min-width:0}
+.cal button.fill{background:var(--brand)}
+.cal .head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.cal .head button{width:36px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slots button{padding:8px 2px}
+label{display:flex;flex-direction:column;gap:4px}
+input,select{background:var(--screen);border:1.5px solid var(--rose);border-radius:10px;padding:9px;width:100%}
+.overlay{position:absolute;inset:0;background:var(--screen);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:28px;z-index:5}
+.ping{width:160px;height:160px;border-radius:50%;background:var(--brand);color:var(--on);display:grid;place-items:center;font:400 38px var(--head);box-shadow:0 0 0 24px var(--blush);margin-bottom:24px;animation:p 1.4s ease-in-out infinite}
+@keyframes p{50%{box-shadow:0 0 0 38px var(--blush)}}
+.toast{position:absolute;left:16px;right:16px;bottom:76px;background:var(--ink);color:var(--screen);padding:10px 14px;border-radius:12px;text-align:center;z-index:6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{border:1.5px solid var(--rose);border-radius:16px;padding:10px 4px;text-align:center}
+.stat b{display:block;font:400 1.9em/1.1 var(--head);color:var(--title)}
+.stat span{color:var(--mute);font-size:.8em}
+.next{border:2px solid var(--brand);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.8em}
+.dot{width:30px;height:30px;margin:4px auto 0;border-radius:50%;border:2px solid var(--rose);display:grid;place-items:center;font-weight:800}
+.dot.ok{background:var(--brand);border-color:var(--brand);color:var(--on)}
+.dot.part{border-color:var(--brand);color:var(--title)}
+.dot.now{outline:2px solid var(--title);outline-offset:2px}
+.chip{display:inline-block;border:1.5px solid var(--rose);border-radius:99px;padding:1px 9px;font-size:.8em;margin-left:6px;white-space:nowrap}
+.chip.warn{background:var(--brand);border-color:var(--brand);color:var(--on)}
+.gauge{display:flex;align-items:center;gap:16px}
+.gauge svg{width:120px;height:120px;flex-shrink:0}
+.bars{display:flex;align-items:flex-end;gap:8px;height:92px}
+.bars div{flex:1;text-align:center;font-size:.75em}
+.bars i{display:block;background:var(--brand);border-radius:6px 6px 0 0;margin-bottom:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:760px){aside{display:none}.wrap{padding:0}.phone,.phone.big{width:100%;height:100%;border:0;border-radius:0}}
+</style>
+
+<div class="wrap">
+ <aside>
+  <h1>MEDIPING</h1>
+  <p>Never miss a dose, a visit or a test.</p>
+  <p class="sub">Demo controls for your presentation</p>
+  <button class="fill" data-a="ping">Send a ping now</button>
+  <button data-a="reset">Reset sample data</button>
+  <p class="sub">Prototype with sample data. Reminders appear only while this page is open, and family messages are simulated.</p>
+ </aside>
+ <div class="phone" id="phone">
+  <header id="top"></header>
+  <main id="view"></main>
+  <nav id="nav"></nav>
+  <div class="overlay" id="over" role="dialog" aria-modal="true" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const nice=s=>new Date(s+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const t12=t=>{let[h,m]=t.split(':').map(Number);return((h%12)||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')};
+const now=()=>t12(new Date().toTimeString().slice(0,5));
+const doctors=['Dr. Anita Rao · Cardiologist','Dr. S. Kumar · Diabetologist','Dr. R. Iyer · General physician'];
+const KEY='mediping-v2';
+
+const seed=()=>({day:plus(0),big:false,family:true,
+ meds:[{id:1,name:'Metformin 500mg',time:'08:00',note:'1 tablet, after breakfast',st:'taken',left:6},
+  {id:2,name:'Vitamin D3',time:'13:00',note:'1 tablet, after lunch',st:'taken',left:28},
+  {id:3,name:'Aspirin 75mg',time:'21:00',note:'1 tablet, after dinner',st:'',left:4}],
+ visits:[{id:4,kind:'visit',name:doctors[0],date:plus(2),time:'11:30',note:'Bring your last prescription'},
+  {id:5,kind:'test',name:'Blood test · City Lab',date:plus(3),time:'09:00',note:'Fasting from 10 PM the night before'}],
+ log:[],fam:[],hist:[3,3,2,3,3,3].map((n,i)=>({d:plus(i-6),n,t:3})),
+ vit:[{k:'Heart rate',u:'bpm',r:[60,100],v:[71,74,70,72]},{k:'Blood sugar (fasting)',u:'mg/dL',r:null,v:[118,126,121,115]}],
+ labs:[{k:'Hemoglobin',v:13.9,u:'g/dL',lo:12,hi:15.5,d:plus(-20)},{k:'HbA1c',v:6.8,u:'%',lo:4,hi:5.6,d:plus(-20)}]});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.hist)S=seed();
+let tab='today',form=null,snooze=null,pinged={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2800)}
+function log(m){S.log.unshift({m,at:now()})}
+function tellFamily(m){if(S.family)S.fam.unshift({m,at:now()})}
+
+function mark(id,st){
+ const d=S.meds.find(x=>x.id===id);if(!d)return;
+ const was=d.st;d.st=st;snooze=null;if(st==='taken'&&was!=='taken')d.left=Math.max(0,d.left-1);if(was==='taken'&&st!=='taken')d.left++;
+ if(st){const m=d.name+(st==='taken'?' taken':' skipped');log(m);tellFamily('Meena: '+m);toast(m)}
+ closeOver();render();
+ if(st==='taken'&&S.meds.every(x=>x.st==='taken'))
+  openOver('<div class="ping">👍</div><h2>Great job!</h2><p>You have taken all of your doses for today. Your health will thank you. See you tomorrow.</p><button class="fill" data-a="close">Close</button>');
+}
+function openOver(h){const o=$('over');o.innerHTML=h;o.hidden=false;o.querySelector('button').focus()}
+function closeOver(){$('over').hidden=true}
+function ping(id){
+ const d=S.meds.find(x=>x.id===id)||S.meds.find(x=>!x.st);
+ if(!d){toast('No doses pending. Reset the data or undo a dose.');return}
+ pinged[d.id]=true;log('Reminder: '+d.name);save();
+ openOver(`<div class="ping">PING!</div><h2>Time for ${esc(d.name)}</h2><p>${t12(d.time)} · ${esc(d.note)}</p>
+ <div class="row"><button class="fill" data-a="take" data-id="${d.id}">Taken</button><button data-a="snooze" data-id="${d.id}">Snooze</button></div>
+ <div class="row"><button class="small" data-a="speak" data-id="${d.id}">Read aloud</button><button class="small" data-a="skip" data-id="${d.id}">Skip this dose</button></div>`);
+ if(tab==='alerts')render();
+}
+
+const hhmm=()=>new Date().toTimeString().slice(0,5);
+const todayN=()=>S.meds.filter(m=>m.st==='taken').length;
+const low=()=>S.meds.filter(m=>m.left<=7);
+const wd=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{weekday:'short'});
+const until=t=>{const[h,m]=t.split(':').map(Number),d=new Date(),x=h*60+m-(d.getHours()*60+d.getMinutes()),a=Math.abs(x),s=a>=60?Math.floor(a/60)+'h '+(a%60)+'m':a+'m';return x<0?'overdue by '+s:x===0?'now':'in '+s};
+const days=d=>{const n=Math.round((new Date(d+'T00:00')-new Date(plus(0)+'T00:00'))/864e5);return n===0?'Today':n===1?'Tomorrow':'In '+n+' days'};
+function stats(){const due=S.meds.filter(m=>m.st||m.time<=hhmm()).length,n=S.hist.reduce((a,h)=>a+h.n,0)+todayN(),t=S.hist.reduce((a,h)=>a+h.t,0)+due;let s=0;for(let i=S.hist.length-1;i>=0&&S.hist[i].n===S.hist[i].t;i--)s++;return{p:t?Math.min(100,Math.round(n/t*100)):100,streak:s+(S.meds.length&&todayN()===S.meds.length?1:0)}}
+const week=()=>S.hist.slice(-6).concat([{d:plus(0),n:todayN(),t:S.meds.length,now:1}]);
+const gauge=p=>`<svg viewBox="0 0 120 120" role="img" aria-label="Adherence ${p} percent"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--blush)" stroke-width="14"/><circle cx="60" cy="60" r="48" fill="none" stroke="var(--brand)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${p*3.016} 301.6" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="30" fill="var(--title)">${p}%</text></svg>`;
+const spark=v=>{const lo=Math.min(...v),r=Math.max(...v)-lo||1;return`<svg viewBox="0 0 80 30" width="80" height="30" aria-hidden="true"><polyline fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linejoin="round" points="${v.map((y,i)=>(i/(v.length-1||1)*76+2)+','+(28-(y-lo)/r*26)).join(' ')}"/></svg>`};
+const sorted=()=>[...S.meds].sort((a,b)=>a.time.localeCompare(b.time));
+const views={
+today(){
+ const n=todayN(),total=S.meds.length,next=sorted().find(m=>!m.st),{p,streak}=stats(),lw=low();
+ const soon=[...S.visits].filter(v=>v.date>=plus(0)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+ const grp=[['Morning',m=>m.time<'12:00'],['Afternoon',m=>m.time>='12:00'&&m.time<'17:00'],['Evening',m=>m.time>='17:00']];
+ const card=m=>`<div class="card ${m.st?'done':''}"><div class="grow"><div class="time">${t12(m.time)}</div><div>${esc(m.name)}</div><div class="sub">${m.st==='skipped'?'Skipped':esc(m.note)} · ${m.left} left</div></div>
+ <button class="tick ${m.st==='taken'?'fill':''}" data-a="toggle" data-id="${m.id}" aria-label="${m.st?'Undo':'Mark taken'}: ${esc(m.name)}">${m.st==='taken'?'✓':m.st?'–':''}</button></div>`;
+ return `<div class="stats"><div class="stat"><b>${p}%</b><span>Adherence</span></div><div class="stat"><b>${streak}</b><span>Day streak</span></div><div class="stat"><b>${n}/${total}</b><span>Taken today</span></div></div>
+ ${next?`<div class="next"><div class="sub">Next dose</div><div><b>${esc(next.name)}</b><div class="sub">${esc(next.note)}</div></div><div class="time">${until(next.time)} · ${t12(next.time)}</div><div class="row"><button data-a="skip" data-id="${next.id}">Skip</button><button class="fill" data-a="take" data-id="${next.id}">Take now</button></div></div>`:'<div class="card done"><div class="grow"><b>All caught up</b><div class="sub">No doses pending today.</div></div></div>'}
+ ${lw.length?`<div class="card"><div class="grow"><b>${lw.length} ${lw.length>1?'medicines':'medicine'} running low</b><div class="sub">${lw.map(m=>esc(m.name.split(' ')[0])+': '+m.left+' left').join(', ')}</div></div><button class="small" data-a="refill">Mark refilled</button></div>`:''}
+ <div class="week" role="img" aria-label="Doses taken over the last week">${week().map(w=>{const full=w.t&&w.n===w.t;return `<div>${wd(w.d)}<div class="dot ${full?'ok':w.n?'part':''} ${w.now?'now':''}">${full?'✓':w.now?'':w.n?'!':'✕'}</div></div>`}).join('')}</div>
+ ${grp.map(([g,f])=>{const l=sorted().filter(f);return l.length?`<h3>${g} <span class="sub">${l.filter(m=>m.st==='taken').length} of ${l.length} taken</span></h3>`+l.map(card).join(''):''}).join('')}
+ ${form==='med'?`<form id="medForm" class="row" style="flex-direction:column"><label>Medicine name<input id="mName" required></label><label>Time<input id="mTime" type="time" required value="18:00"></label><label>Instructions<input id="mNote" placeholder="1 tablet, after food"></label><label>Pills in stock<input id="mLeft" type="number" min="0" value="30"></label><div class="row"><button class="fill">Save medicine</button><button type="button" data-a="cancel">Cancel</button></div></form>`
+ :'<button data-a="addMed">+ Add medicine</button>'}
+ ${soon?`<h3>Coming up</h3><div class="card"><div class="grow"><div class="time">${nice(soon.date)}, ${t12(soon.time)}<span class="chip">${days(soon.date)}</span></div><div>${esc(soon.name)}</div><div class="sub">${esc(soon.note)}</div></div></div>`:''}`;
+},
+manage(){
+ if(form&&form.type==='book')return booking();
+ return ['visit','test'].map(k=>`<h3>${k==='visit'?'Appointments':'Lab tests'}</h3>${S.visits.filter(v=>v.kind===k).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).map(v=>`<div class="card"><div class="grow"><div class="time">${nice(v.date)}, ${t12(v.time)}<span class="chip ${v.date<=plus(1)?'warn':''}">${days(v.date)}</span></div><div>${esc(v.name)}</div><div class="sub">${v.kind==='test'?'Preparation: ':''}${esc(v.note)}</div><div class="row" style="margin-top:8px"><button class="small fill" data-a="move" data-id="${v.id}">Reschedule</button><button class="small" data-a="del" data-id="${v.id}">Cancel visit</button></div></div></div>`).join('')||'<p class="sub">Nothing booked.</p>'}
+ <button data-a="book" data-kind="${k}">+ Add ${k==='visit'?'appointment':'lab test'}</button>`).join('');
+},
+progress(){
+ const {p,streak}=stats();
+ return `<div class="card"><div class="gauge">${gauge(p)}<div class="grow"><b>Medication tracked</b><div class="sub">Doses taken so far this week. Current streak: ${streak} ${streak===1?'day':'days'}.</div></div></div></div>
+ <h3>This week</h3><div class="bars" role="img" aria-label="Doses taken each day">${week().map(w=>`<div><i style="height:${w.t?w.n/w.t*68:0}px;min-height:3px"></i>${wd(w.d)}</div>`).join('')}</div>
+ <h3>Health measurements</h3>${S.vit.map(x=>{const l=x.v[x.v.length-1],out=x.r&&(l<x.r[0]||l>x.r[1]);return `<div class="card"><div class="grow"><div class="sub">${esc(x.k)}</div><div class="time">${l} ${x.u}${out?'<span class="chip warn">Outside range</span>':''}</div>${x.r?`<div class="sub">Typical resting range ${x.r[0]}–${x.r[1]} ${x.u}</div>`:''}</div>${spark(x.v)}</div>`}).join('')}
+ ${form==='vit'?`<form id="vForm" class="row" style="flex-direction:column"><label>Measurement<select id="vK">${S.vit.map((x,i)=>`<option value="${i}">${esc(x.k)} (${x.u})</option>`).join('')}</select></label><label>Reading<input id="vV" type="number" step="any" min="0" required></label><div class="row"><button class="fill">Save reading</button><button type="button" data-a="cancel">Cancel</button></div></form>`:'<button data-a="addVit">+ Log a reading</button>'}
+ <h3>Lab results</h3>${S.labs.map(l=>{const o=l.v<l.lo?'Below range':l.v>l.hi?'Above range':'';return `<div class="card"><div class="grow"><div class="sub">${nice(l.d)}</div><div>${esc(l.k)}</div><div class="sub">Lab range ${l.lo}–${l.hi} ${l.u}</div></div><div style="text-align:right"><div class="time">${l.v} ${l.u}</div><span class="chip ${o?'warn':''}">${o||'In range ✓'}</span></div></div>`}).join('')}
+ <p class="sub">Sample values. Ranges differ between labs, so check your report and talk to your doctor about results.</p>`;
+},
+alerts(){
+ return `<button class="fill" data-a="ping">Preview a dose reminder</button><h3>Recent activity</h3>
+ ${S.log.map(l=>`<div class="card"><div class="grow">${esc(l.m)}</div><span class="sub">${l.at}</span></div>`).join('')||'<p class="sub">Reminders and doses you mark will show here.</p>'}`;
+},
+family(){
+ return `<div class="card"><div class="grow">Priya (daughter)<div class="sub">${S.family?'Gets updates when a dose is taken or skipped':'Updates are off'}</div></div><button class="small ${S.family?'fill':''}" data-a="family" aria-pressed="${S.family}">${S.family?'On':'Off'}</button></div>
+ <div class="card"><div class="grow">Large text<div class="sub">Easier to read</div></div><button class="small ${S.big?'fill':''}" data-a="big" aria-pressed="${S.big}">${S.big?'On':'Off'}</button></div>
+ <h3>What Priya sees</h3>${S.fam.map(l=>`<div class="card done"><div class="grow">${esc(l.m)}</div><span class="sub">${l.at}</span></div>`).join('')||'<p class="sub">No updates yet. Mark a dose on Today.</p>'}
+ <button class="small" data-a="reset">Reset sample data</button>`;
+}};
+
+function booking(){
+ const f=form,[y,m]=f.month,first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),thisMonth=iso(new Date(y,m,1)).slice(0,7)<=plus(0).slice(0,7);
+ let cells=['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<span class="sub">${d}</span>`).join('')+'<span></span>'.repeat(first);
+ for(let d=1;d<=days;d++){const s=iso(new Date(y,m,d));cells+=`<button class="${s===f.date?'fill':''}" data-a="date" data-v="${s}" aria-pressed="${s===f.date}" ${s<plus(0)?'disabled':''}>${d}</button>`}
+ const who=f.id?`<b>${esc(f.name)}</b>`:f.kind==='visit'?`<label>Select doctor<select id="who">${doctors.map(d=>`<option ${d===f.name?'selected':''}>${d}</option>`).join('')}</select></label>`
+  :`<label>Select test<select id="who">${['Blood test · City Lab','HbA1c · City Lab','Lipid profile · City Lab'].map(d=>`<option ${d===f.name?'selected':''}>${d}</option>`).join('')}</select></label>`;
+ return `<h3>${f.id?'Reschedule':'New booking'}</h3>${who}<h3>Select date</h3><div class="cal"><div class="head"><button data-a="month" data-v="-1" aria-label="Previous month" ${thisMonth?'disabled':''}>‹</button><b>${new Date(y,m,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button data-a="month" data-v="1" aria-label="Next month">›</button></div>${cells}</div>
+ <h3>Select time</h3><div class="slots">${['09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','14:00'].map(t=>`<button class="small ${t===f.time?'fill':''}" data-a="slot" data-v="${t}" aria-pressed="${t===f.time}">${t12(t)}</button>`).join('')}</div>
+ <div class="row"><button class="fill" data-a="confirm" ${f.date&&f.time?'':'disabled'}>Confirm</button><button data-a="cancel">Back</button></div>`;
+}
+
+function render(){
+ const titles={today:['Today',nice(plus(0))+' · Hello, Meena'],manage:['Manage','Appointments and tests'],progress:['Progress','Your health at a glance'],alerts:['Alerts','Smart reminders'],family:['Family','Support and settings']};
+ $('top').innerHTML=`<div><h2>${titles[tab][0]}</h2><small>${titles[tab][1]}</small></div>${tab==='today'?'<button class="small" data-a="ping">Test ping</button>':''}`;
+ const y=$('view').scrollTop;
+ $('view').innerHTML=views[tab]();$('view').scrollTop=y;
+ $('nav').innerHTML=Object.keys(titles).map(k=>`<button data-a="tab" data-v="${k}" ${k===tab?'aria-current="page"':''}>${titles[k][0]}</button>`).join('');
+ $('phone').classList.toggle('big',S.big);save();
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ const a=b.dataset.a,id=+b.dataset.id,v=b.dataset.v;
+ if(a==='tab'){tab=v;form=null;render();$('view').scrollTop=0;return}
+ if(a==='ping')return ping();
+ if(a==='take')return mark(id,'taken');
+ if(a==='skip')return mark(id,'skipped');
+ if(a==='toggle')return mark(id,S.meds.find(m=>m.id===id).st?'':'taken');
+ if(a==='close')return closeOver();
+ if(a==='snooze'){closeOver();snooze={id,at:Date.now()+10000};log('Reminder snoozed');toast('Snoozed. It rings again in 10 seconds (demo).')}
+ if(a==='speak'){const d=S.meds.find(m=>m.id===id);if(window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance('Time for '+d.name+'. '+d.note))}else toast('Voice is not available on this device.');return}
+ if(a==='addMed')form='med';
+ if(a==='addVit')form='vit';
+ if(a==='cancel')form=null;
+ if(a==='book'||a==='move'){
+  const x=a==='move'?S.visits.find(q=>q.id===id):null,d=x&&x.date>=plus(0)?new Date(x.date+'T00:00'):new Date();
+  form={type:'book',id:x&&x.id,kind:x?x.kind:b.dataset.kind,name:x&&x.name,date:x&&x.date>=plus(0)?x.date:'',time:x?x.time:'',month:[d.getFullYear(),d.getMonth()]};
+ }
+ if(form&&form.type==='book'){
+  if($('who'))form.name=$('who').value;
+  if(a==='month'){const d=new Date(form.month[0],form.month[1]+ +v,1);form.month=[d.getFullYear(),d.getMonth()]}
+  if(a==='date')form.date=v;
+  if(a==='slot')form.time=v;
+  if(a==='confirm'){
+   let x=S.visits.find(q=>q.id===form.id);
+   if(!x){x={id:Date.now(),kind:form.kind,name:form.name,note:form.kind==='test'?'Check preparation steps with the lab':'Bring your last prescription'};S.visits.push(x)}
+   x.date=form.date;x.time=form.time;
+   const m=x.name+' set for '+nice(x.date)+', '+t12(x.time);log(m);tellFamily(m);form=null;toast('Booking saved')
+  }
+ }
+ if(a==='del'){
+  if(b.dataset.sure){const x=S.visits.find(q=>q.id===id);S.visits=S.visits.filter(q=>q.id!==id);log(x.name+' cancelled');tellFamily(x.name+' cancelled')}
+  else{b.dataset.sure=1;b.textContent='Tap again to cancel';return}
+ }
+ if(a==='refill'){low().forEach(m=>m.left=30);log('Low medicines marked refilled');toast('Stock updated')}
+ if(a==='family')S.family=!S.family;
+ if(a==='big')S.big=!S.big;
+ if(a==='reset'){S=seed();form=null;snooze=null;pinged={};closeOver();toast('Sample data reset')}
+ render();
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(e.target.id==='vForm'){const x=S.vit[+$('vK').value],v=parseFloat($('vV').value);if(!(v>0))return toast('Enter a reading.');x.v.push(v);x.v=x.v.slice(-8);log(x.k+': '+v+' '+x.u);form=null;render();toast('Reading saved');return}
+ const name=$('mName').value.trim();if(!name)return toast('Enter a medicine name.');
+ S.meds.push({id:Date.now(),name,time:$('mTime').value,note:$('mNote').value.trim()||'1 tablet',st:'',left:+$('mLeft').value||0});
+ form=null;render();toast('Medicine added');
+});
+function tick(){
+ if(S.day!==plus(0)){S.hist.push({d:S.day,n:todayN(),t:S.meds.length});S.hist=S.hist.slice(-13);S.day=plus(0);S.meds.forEach(m=>m.st='');pinged={};render()}
+ if(!$('over').hidden)return;
+ if(snooze&&Date.now()>=snooze.at){const id=snooze.id;snooze=null;return ping(id)}
+ const t=new Date().toTimeString().slice(0,5),d=S.meds.find(m=>!m.st&&m.time===t&&!pinged[m.id]);
+ if(d)ping(d.id);
+}
+render();tick();setInterval(tick,1000);
+</script>
+
+</body></html>
